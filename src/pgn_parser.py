@@ -34,6 +34,8 @@ import re
 
 import chess.pgn as pgn
 
+from concurrent.futures import ProcessPoolExecutor
+
 from src.raw_data_fetcher import RawPgnDataFetcher
 
 
@@ -49,6 +51,7 @@ RAW_FILENAMES = ( f"lichess_elite_{year}-{month}.pgn" for year in YEARS for mont
 ROOT_PATH2PROCESSED_DATA = os.path.join(os.getcwd(), "data", "processed_data")
 PROCESSED_FILENAMES = (f"lichess_elite_{year}-{month}.json" for year in YEARS for month in MONTHS)
 
+MAX_WORKERS = 4     # Cores of CPU to use
 # Pgn2JsonParse
 
 class Pgn2JsonParser:
@@ -57,7 +60,8 @@ class Pgn2JsonParser:
                  root_path2raw_data = ROOT_PATH2RAW_DATA,
                  raw_filenames = RAW_FILENAMES,
                  root_path2processed_data = ROOT_PATH2PROCESSED_DATA,
-                 processed_filenames = PROCESSED_FILENAMES):
+                 processed_filenames = PROCESSED_FILENAMES,
+                 max_workers = MAX_WORKERS):
 
         self.root_path2raw_data = root_path2raw_data
 
@@ -72,6 +76,8 @@ class Pgn2JsonParser:
         os.makedirs(root_path2processed_data, exist_ok=True)
 
         self.path2processed_data = [os.path.join(self.root_path2processed_data, filename) for filename in processed_filenames]
+
+        self.max_workers = max_workers
 
 
     @staticmethod
@@ -127,27 +133,41 @@ class Pgn2JsonParser:
             "Moves": moves,
         }
 
-    def parse_pgn2json(self):
+    def _parse_individual_pgn2json(self, raw_file, json_file):
         """Parses .pgn files into .json files for later loading in the database."""
 
+        # for raw_file, json_file in zip(self.path2raw_data, self.path2processed_data):
+        print(f"Parsing {raw_file}...")
+        game_counter = 0
+        # No need to re-build a .json file if exists
+
+        with (open(raw_file, "r") as pgn_file,
+              open(json_file, "w") as processed_file):
+            while (game:= pgn.read_game(pgn_file)) is not None:
+                game_counter += 1
+                game_data = self._retrieve_information_from_game(game)
+                processed_file.write(json.dumps(game_data) + "\n")
+
+                if game_counter % 10000 == 0:
+                    print(f"Parsed {game_counter} games.")
+
+        print(f"Successfully parsed into {json_file}")
+
+
+    def parse_pgn2json(self):
+        """The main method -> Allows parsing max_worker files at once."""
+
+        pending_raw_file, pending_json_file = [], []
+
         for raw_file, json_file in zip(self.path2raw_data, self.path2processed_data):
-            print(f"Parsing {raw_file}...")
-            game_counter = 0
-            # No need to re-build a .json file if exists
-            if Path(json_file).exists():
-                print(f"This file: {json_file} already exists, skipping parsing of {raw_file}...")
-                continue
+            if not Path(json_file).exists():
+                pending_raw_file.append(raw_file)
+                pending_json_file.append(json_file)
+            else:
+                print(f"{json_file} already exists, skipping...")
 
-            with (open(raw_file, "r") as pgn_file,
-                  open(json_file, "w") as processed_file):
-                while (game:= pgn.read_game(pgn_file)) is not None:
-                    game_counter += 1
-                    game_data = self._retrieve_information_from_game(game)
-                    processed_file.write(json.dumps(game_data) + "\n")
-
-                    if game_counter % 10000 == 0:
-                        print(f"Parsed {game_counter} games.")
-
-            print(f"Successfully parsed into {json_file}")
-
+        with ProcessPoolExecutor(max_workers=self.max_workers) as executor:
+            list(executor.map(self._parse_individual_pgn2json,
+                              pending_raw_file,
+                             pending_json_file))
 
