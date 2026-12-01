@@ -133,6 +133,11 @@ class Pgn2JsonParser:
         for raw_file, json_file in zip(self.path2raw_data, self.path2processed_data):
             print(f"Parsing {raw_file}...")
             game_counter = 0
+            # No need to re-build a .json file if exists
+            if Path(json_file).exists():
+                print(f"This file: {json_file} already exists, skipping parsing of {raw_file}...")
+                continue
+
             with (open(raw_file, "r") as pgn_file,
                   open(json_file, "w") as processed_file):
                 while (game:= pgn.read_game(pgn_file)) is not None:
@@ -140,7 +145,7 @@ class Pgn2JsonParser:
                     game_data = self._retrieve_information_from_game(game)
                     processed_file.write(json.dumps(game_data) + "\n")
 
-                    if game_counter % 1000 == 0:
+                    if game_counter % 10000 == 0:
                         print(f"Parsed {game_counter} games.")
 
             print(f"Successfully parsed into {json_file}")
