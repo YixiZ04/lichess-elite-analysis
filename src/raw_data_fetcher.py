@@ -300,7 +300,7 @@ class RawPgnDataFetcher:
                 self._need_rebuild_urls.append(url2lichess_db)
                 self._path2rebuild_files.append(path2raw_file)
                 print(f"Invalid file: {path2raw_file}. Too many missing openings!")
-                self._log_missing_opening_count(path2raw_file)
+                self._log_missing_opening_count(raw_filename)
 
             else:
                 print(f"{path2raw_file} is valid and successfully fetched!")
