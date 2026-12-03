@@ -301,7 +301,6 @@ class RawPgnDataFetcher:
                 self._path2rebuild_files.append(path2raw_file)
                 print(f"Invalid file: {path2raw_file}. Too many missing openings!")
                 self._log_missing_opening_count(path2raw_file)
-                break
 
             else:
                 print(f"{path2raw_file} is valid and successfully fetched!")
