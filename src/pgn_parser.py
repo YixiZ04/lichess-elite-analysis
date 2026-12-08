@@ -41,18 +41,21 @@ from src.raw_data_fetcher import RawPgnDataFetcher
 
 # Parameters
 
-YEARS = ("2022", "2023", "2024", "2025")
-MONTHS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12")
+_YEARS = ("2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025")
+_MONTHS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12")
 
 ROOT_PATH2RAW_DATA = os.path.join(os.getcwd(), "data", "raw_data")
-RAW_FILENAMES = ( f"lichess_elite_{year}-{month}.pgn" for year in YEARS for month in MONTHS)
+RAW_FILENAMES = ( f"lichess_elite_{year}-{month}.pgn" for year in _YEARS for month in _MONTHS)
 
 
-ROOT_PATH2PROCESSED_DATA = os.path.join(os.getcwd(), "data", "processed_data")
-PROCESSED_FILENAMES = (f"lichess_elite_{year}-{month}.json" for year in YEARS for month in MONTHS)
+# ROOT_PATH2PROCESSED_DATA = os.path.join(os.getcwd(), "data", "processed_data")
+ROOT_PATH2PROCESSED_DATA = os.path.join(os.getcwd(), "data", "raw_data_json")
 
-MAX_WORKERS = 4     # Cores of CPU to use
-# Pgn2JsonParse
+PROCESSED_FILENAMES = (f"lichess_elite_{year}-{month}.json" for year in _YEARS for month in _MONTHS)
+
+MAX_WORKERS = 4
+
+# Pgn2JsonParser
 
 class Pgn2JsonParser:
 
@@ -63,14 +66,14 @@ class Pgn2JsonParser:
                  processed_filenames = PROCESSED_FILENAMES,
                  max_workers = MAX_WORKERS):
 
-        self.root_path2raw_data = root_path2raw_data
 
-        if not Path(self.root_path2raw_data).exists() or not os.listdir(self.root_path2raw_data):
+        if not Path(root_path2raw_data).exists() or not os.listdir(root_path2raw_data):
             print("Need to fetch the raw data...")
-            self.raw_data_fetcher = RawPgnDataFetcher(self.root_path2raw_data)
-            self.raw_data_fetcher.fetch_png_data()
+            self.raw_data_fetcher = RawPgnDataFetcher(root_path2raw_data)
+            self.raw_data_fetcher.fetch_pgn_data()
+        
 
-        self.path2raw_data = [os.path.join(self.root_path2raw_data, filename) for filename in raw_filenames]
+        self.path2raw_data = [os.path.join(root_path2raw_data, filename) for filename in raw_filenames]
 
         self.root_path2processed_data = root_path2processed_data
         os.makedirs(root_path2processed_data, exist_ok=True)
@@ -146,7 +149,7 @@ class Pgn2JsonParser:
             while (game:= pgn.read_game(pgn_file)) is not None:
                 game_counter += 1
                 game_data = self._retrieve_information_from_game(game)
-                processed_file.write(json.dumps(game_data) + "\n")
+                processed_file.write(json.dumps(game_data, ensure_ascii=False) + "\n")
 
                 if game_counter % 10000 == 0:
                     print(f"Parsed {game_counter} games.")
@@ -171,3 +174,4 @@ class Pgn2JsonParser:
                               pending_raw_file,
                              pending_json_file))
 
+        print("All files has been parsed successfully!")

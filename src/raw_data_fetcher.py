@@ -24,7 +24,7 @@ from concurrent.futures import ProcessPoolExecutor
 # Parameters
 
 _SEED_URL = "https://database.nikonoel.fr/lichess_elite_"
-_YEARS = ("2022", "2023", "2024", "2025")
+_YEARS = ("2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025")
 _MONTHS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12")
 
 URLS2RAW_DATA = ( f"{_SEED_URL}{year}-{month}.zip" for year in _YEARS for month in _MONTHS )
