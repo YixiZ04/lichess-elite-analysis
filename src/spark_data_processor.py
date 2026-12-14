@@ -15,10 +15,10 @@ _MONTHS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12
 
 ROOT_PATH2JSON_RAW_DATA = os.path.join(os.getcwd(), "data", "raw_data_json")
 
-RAW_JSON_FILES = (os.path.join(ROOT_PATH2JSON_RAW_DATA, f"lichess_elite_{year}-{month}.json") for year in _YEARS for
-                  month in _MONTHS)
+RAW_JSON_FILES = [os.path.join(ROOT_PATH2JSON_RAW_DATA, f"lichess_elite_{year}-{month}.json") for year in _YEARS for
+                  month in _MONTHS]
 
-_MISSING_DATE_FILES = (next(RAW_JSON_FILES) for _ in range(2))  # Only the first 2 files (2018-01, 2018-02)
+_MISSING_DATE_FILES = RAW_JSON_FILES [:2]  # Only the first 2 files (2018-01, 2018-02)
 
 _MISSING_DATES = ("2018.01.15", "2018.02.14")  # Random dates only to temporarily fill the data column
 
