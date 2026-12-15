@@ -56,6 +56,7 @@ def main():
     json_processor = PysparkDataProcessor(spark)
     json_processor.process_raw_data()
 
+    spark.stop()
     # Data Loading: Be sure you have MongoDB service activated, otherwise connection will fail.
 
     mongo_data_loader = MongoDataLoader()
