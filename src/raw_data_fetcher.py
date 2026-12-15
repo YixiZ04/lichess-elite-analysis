@@ -38,7 +38,6 @@ MIN_ELO = 2500      # Only if the other player had >= 2500
 
 MIN_TIME = 180      # Minimum time control (Exclude bullet games)
 
-# PATH2SAVE_FILES = os.path.join(os.getcwd(), "data", "raw_data")
 PATH2SAVE_FILES = os.path.join(os.getcwd(), "data", "raw_data")
 
 RAW_FILES = (f"lichess_elite_{year}-{month}.pgn" for year in _YEARS for month in _MONTHS )
